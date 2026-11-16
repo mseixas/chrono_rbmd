@@ -1,0 +1,9 @@
+{
+  "name": "Shadowbox",
+  "description": "Treino de combos de boxe: modos random, sequência e aprender. Níveis 1.0, 2.0 e 3.0.",
+  "icon": {
+    "src": "icon.svg",
+    "type": "monochrome"
+  },
+  "theme_color": "#00d4ff"
+}

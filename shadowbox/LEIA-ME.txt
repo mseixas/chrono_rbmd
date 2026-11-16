@@ -1,0 +1,50 @@
+SHADOWBOX - instalação e teste nos óculos (Meta Ray-Ban Display)
+====================================================================
+
+App:  https://mseixas.github.io/rbmd/shadowbox/
+Manifesto (ícone e nome): https://mseixas.github.io/rbmd/shadowbox/.well-known/meta-wearables-manifest.json
+
+Deep link do QR (qr-install.png), já decodificado e conferido:
+fb-viewapp://web_app_deep_link?appName=Shadowbox&appUrl=https%3A%2F%2Fmseixas.github.io%2Frbmd%2Fshadowbox%2F
+
+
+INSTALAR
+--------
+1. Ative o Modo Desenvolvedor nos óculos. O WebMCP (comandos por voz) é desligado por padrão.
+   Se acabou de ativar, reinicie os óculos e o app Meta AI.
+2. Mostre o qr-install.png para os óculos. A doc da Meta diz que o QR é lido pelos óculos,
+   não pela câmera do celular. Confirme o fluxo na página "Test" da doc antes de depender disso.
+3. Confirme a instalação na tela dos óculos. O app aparece como não verificado: é esperado.
+4. Abra o Shadowbox.
+
+
+COMANDOS POR VOZ (Meta AI, com o app aberto na frente)
+-------------------------------------------------------
+- "Combos 1.0 in sequence"   -> shadowbox_start_combos (level 1, sequence)
+- "Combos 2.0 random"        -> shadowbox_start_combos (level 2, random)
+- "Combos 3.0 training"      -> shadowbox_start_combos (level 3, training = Aprender)
+- "Stop"                     -> shadowbox_stop_session
+- "Status"                   -> shadowbox_get_status (somente leitura)
+
+Sessões iniciadas por voz usam a config salva e ficam em inglês. Ao sair, a interface volta ao idioma anterior.
+Tudo também funciona só pelo D-pad.
+
+
+VOZ DOS NÚMEROS
+---------------
+Lê só o número do combo, em inglês ("two and fourteen"). Desligue em Config > Voz.
+No modo Aprender a voz não fala.
+
+
+ATUALIZAR A VERSÃO
+------------------
+A cada mudança do app, incremente CACHE em sw.js (ex.: 'shadowbox-v2').
+Sem isso, os óculos continuam servindo a versão antiga do cache.
+
+
+PONTOS A VERIFICAR NOS ÓCULOS
+-----------------------------
+- O QR é lido pelos óculos ou pelo celular (ver passo 2).
+- O GitHub Pages serve a pasta .well-known/ (abra a URL do manifesto no navegador).
+- Abrir sem internet: só funciona depois de uma primeira abertura online.
+- Volume da fala e áudio do beep numa sessão iniciada por voz (sem gesto do usuário).

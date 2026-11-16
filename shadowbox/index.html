@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="description" content="Shadowbox para Meta Ray-Ban Display - idiomas PT/EN/ES, modos random/sequencia/aprender, niveis 1.0/2.0/3.0.">
   <meta name="mrbd-web-app-capable" content="yes">
+  <meta name="application-name" content="Shadowbox">
   <meta name="viewport" content="width=600, height=600, initial-scale=1.0, user-scalable=no">
   <title>Shadowbox</title>
   <style>
@@ -165,10 +166,11 @@
       <h1 id="cfgTitle">Round Timer</h1>
       <div class="crumb" id="cfgCrumb"></div>
       <div class="rows">
-        <div class="row focusable" data-key="rounds"><span class="lbl" id="t-rounds">Rounds</span><div class="ctl"><span class="hintk">◀ ▶</span><span class="val" id="v-rounds">3</span></div></div>
-        <div class="row focusable" data-key="work"><span class="lbl" id="t-work">Execução</span><div class="ctl"><span class="hintk">◀ ▶</span><span class="val" id="v-work">2:00</span></div></div>
-        <div class="row focusable" data-key="rest"><span class="lbl" id="t-rest">Descanso</span><div class="ctl"><span class="hintk">◀ ▶</span><span class="val" id="v-rest">0:45</span></div></div>
-        <div class="row focusable" data-key="interval"><span class="lbl" id="t-interval">Intervalo</span><div class="ctl"><span class="hintk">◀ ▶</span><span class="val" id="v-interval">5 s</span></div></div>
+        <div class="row focusable" tabindex="0" data-key="rounds"><span class="lbl" id="t-rounds">Rounds</span><div class="ctl"><span class="hintk">◀ ▶</span><span class="val" id="v-rounds">3</span></div></div>
+        <div class="row focusable" tabindex="0" data-key="work"><span class="lbl" id="t-work">Execução</span><div class="ctl"><span class="hintk">◀ ▶</span><span class="val" id="v-work">2:00</span></div></div>
+        <div class="row focusable" tabindex="0" data-key="rest"><span class="lbl" id="t-rest">Descanso</span><div class="ctl"><span class="hintk">◀ ▶</span><span class="val" id="v-rest">0:45</span></div></div>
+        <div class="row focusable" tabindex="0" data-key="interval"><span class="lbl" id="t-interval">Intervalo</span><div class="ctl"><span class="hintk">◀ ▶</span><span class="val" id="v-interval">5 s</span></div></div>
+        <div class="row focusable" tabindex="0" data-key="voice"><span class="lbl" id="t-voice">Voz</span><div class="ctl"><span class="hintk">◀ ▶</span><span class="val" id="v-voice">Ligada</span></div></div>
       </div>
       <button id="startBtn" class="focusable">▶  <span id="t-start">Iniciar</span></button>
     </div>
@@ -281,7 +283,8 @@
             rounds:'Rounds', work:'Execução (round)', rest:'Descanso', interval:'Intervalo entre combos',
             start:'Iniciar', luta:'LUTA', descanso:'DESCANSO', fim:'FIM', round:'Round',
             restMsg:'Descanso — respire', doneMsg:'Treino concluído',
-            prev:'Anterior', exit:'Sair', next:'Próximo' },
+            prev:'Anterior', exit:'Sair', next:'Próximo',
+            voice:'Voz', voiceOn:'Ligada', voiceOff:'Desligada' },
       en: { modeSub:'Choose a mode. ▲▼ navigate · Enter to select.',
             random:'🎲 Random', randomSub:'Calls combos in random order',
             seq:'🔢 Sequence', seqSub:'Combos in order, 1 to last',
@@ -291,7 +294,8 @@
             rounds:'Rounds', work:'Work (round)', rest:'Rest', interval:'Interval between combos',
             start:'Start', luta:'FIGHT', descanso:'REST', fim:'END', round:'Round',
             restMsg:'Rest — breathe', doneMsg:'Workout complete',
-            prev:'Previous', exit:'Exit', next:'Next' },
+            prev:'Previous', exit:'Exit', next:'Next',
+            voice:'Voice', voiceOn:'On', voiceOff:'Off' },
       es: { modeSub:'Elige un modo. ▲▼ navega · Enter selecciona.',
             random:'🎲 Random', randomSub:'Combos en orden aleatorio',
             seq:'🔢 Secuencia', seqSub:'Combos en orden, del 1 al último',
@@ -301,7 +305,8 @@
             rounds:'Rounds', work:'Ejecución (round)', rest:'Descanso', interval:'Intervalo entre combos',
             start:'Iniciar', luta:'PELEA', descanso:'DESCANSO', fim:'FIN', round:'Round',
             restMsg:'Descanso — respira', doneMsg:'Entrenamiento completo',
-            prev:'Anterior', exit:'Salir', next:'Siguiente' }
+            prev:'Anterior', exit:'Salir', next:'Siguiente',
+            voice:'Voz', voiceOn:'Activada', voiceOff:'Desactivada' }
     };
     /* ===================================================================== */
 
@@ -328,11 +333,12 @@
       o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t+durMs/1000+0.02);}catch(e){} }
     var flashEl=document.getElementById('flash');
     function flash(c){ flashEl.style.background=c||'#2ecc71'; flashEl.classList.add('show'); setTimeout(function(){flashEl.classList.remove('show');},300); }
-    function sigCombo(){ beep(900,80); }
+    // Regra do CLAUDE.md: todo beep vem pareado com flash visual.
+    function sigCombo(){ flash('#00e0ff'); beep(900,80); }
     function sigRoundStart(){ flash('#2ecc71'); beep(880,150); beep(1320,200,0.18); }
     function sigRest(){ flash('#ffb020'); beep(440,250); }
     function sigEnd(){ flash('#00d4ff'); beep(660,150); beep(660,150,0.2); beep(990,400,0.4); }
-    function tickWarn(){ beep(700,90); }
+    function tickWarn(){ flash('#ffb020'); beep(700,90); }
 
     // ---- Seleções / estado ----
     var sel = { mode:'random', level:1 };
@@ -362,6 +368,7 @@
       document.getElementById('t-work').textContent=T('work');
       document.getElementById('t-rest').textContent=T('rest');
       document.getElementById('t-interval').textContent=T('interval');
+      document.getElementById('t-voice').textContent=T('voice');
       document.getElementById('t-start').textContent=T('start');
       document.getElementById('t-prev').textContent=T('prev');
       document.getElementById('t-exit').textContent=T('exit');
@@ -397,12 +404,15 @@
       document.getElementById('v-work').textContent=fmt(cfg.work);
       document.getElementById('v-rest').textContent=fmt(cfg.rest);
       document.getElementById('v-interval').textContent=cfg.interval+' s';
+      document.getElementById('v-voice').textContent=voiceOn?T('voiceOn'):T('voiceOff');
     }
     function adjust(key,dir){
+      if(key==='voice'){ voiceOn=!voiceOn; saveVoice(); if(!voiceOn) stopSpeech(); renderConfig(); return; }
       if(key==='rounds')   cfg.rounds=Math.max(1,Math.min(20,cfg.rounds+dir));
       if(key==='work')     cfg.work=Math.max(15,Math.min(600,cfg.work+dir*15));
       if(key==='rest')     cfg.rest=Math.max(0,Math.min(300,cfg.rest+dir*15));
       if(key==='interval') cfg.interval=Math.max(2,Math.min(20,cfg.interval+dir));
+      saveCfg();
       renderConfig();
     }
 
@@ -444,9 +454,10 @@
       if(sel.mode==='seq'){ item=pool[seqPtr%pool.length]; seqPtr++; }
       else { var i=Math.floor(Math.random()*pool.length); if(pool.length>1 && pool[i].join('-')===lastKey) i=(i+1)%pool.length; item=pool[i]; }
       lastKey=item.join('-'); renderInto(comboNums,comboText,item); comboText.classList.remove('rest'); sigCombo();
+      speakCombo(item);
     }
     function startSession(){
-      ensureAudio(); pool=buildPool(sel.level); seqPtr=0; lastKey=''; round=1;
+      ensureAudio(); saveCfg(); pool=buildPool(sel.level); seqPtr=0; lastKey=''; round=1;
       setPhase('work'); remaining=cfg.work; sinceCombo=0;
       show(runScreen); paused=false; pauseBtn.textContent=T('round')? 'Pausar':'Pausar';
       pauseBtn.textContent = (lang==='en'?'Pause':lang==='es'?'Pausar':'Pausar');
@@ -473,8 +484,8 @@
       } else if(phase==='rest'){ round++; setPhase('work'); remaining=cfg.work; sinceCombo=0; sigRoundStart(); nextItem(); }
     }
     function showRest(){ comboNums.className='n1'; comboNums.innerHTML=''; comboText.className='t1 rest'; comboText.textContent=T('restMsg'); }
-    function finish(){ clearInterval(timer); setPhase('done'); remaining=0; showHead(); comboNums.className='n1'; comboNums.innerHTML=''; comboText.className='t1'; comboText.textContent=T('doneMsg'); sigEnd(); }
-    function stopSession(){ clearInterval(timer); show(modeScreen); }
+    function finish(){ clearInterval(timer); setPhase('done'); remaining=0; showHead(); comboNums.className='n1'; comboNums.innerHTML=''; comboText.className='t1'; comboText.textContent=T('doneMsg'); stopSpeech(); sigEnd(); }
+    function stopSession(){ clearInterval(timer); stopSpeech(); show(modeScreen); restoreLangAfterVoice(); }
 
     document.getElementById('startBtn').addEventListener('click', startSession);
     pauseBtn.addEventListener('click', function(){ paused=!paused;
@@ -519,7 +530,7 @@
     }
     document.getElementById('prevCardBtn').addEventListener('click', function(){ goCard(-1); });
     document.getElementById('nextCardBtn').addEventListener('click', function(){ goCard(+1); });
-    document.getElementById('learnExitBtn').addEventListener('click', function(){ show(modeScreen); });
+    document.getElementById('learnExitBtn').addEventListener('click', function(){ show(modeScreen); restoreLangAfterVoice(); });
     var dragX=null;
     cardEl.addEventListener('touchstart', function(e){ dragX=e.touches[0].clientX; }, {passive:true});
     cardEl.addEventListener('touchend', function(e){ if(dragX===null)return; var dx=e.changedTouches[0].clientX-dragX; dragX=null; if(Math.abs(dx)>40) goCard(dx<0?+1:-1); }, {passive:true});
@@ -557,8 +568,166 @@
       }
     });
 
+    /* =====================================================================
+       VOZ (speechSynthesis). Lê só o número do combo, em inglês, mesmo com a UI em PT/ES.
+       Não substitui o visual: sem speechSynthesis, o app segue só com o chip de número.
+       Fatos da doc da Meta: voz única en-US; volume ignorado; boundary/mark não disparam;
+       cancel() gera 'end' (não 'error'); erros são tratados em silêncio.
+    ===================================================================== */
+    var VOICE_LANG = 'en';        // idioma forçado em sessões iniciadas por voz ("por enquanto": trocar aqui)
+    var SPEECH_OK = ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window);
+    var voiceOn = true;           // "Voz: ligada/desligada" (config). Persistido em mrbd_shadowbox_voice.
+    var voiceLangRestore = null;  // idioma da UI antes de uma sessão por voz; restaurado ao sair.
+    var NUM_WORDS = ['zero','one','two','three','four','five','six','seven','eight','nine','ten',
+                     'eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen'];
+
+    function numToWord(n){ return NUM_WORDS[n] || String(n); }
+    function speakCombo(nums){
+      // nums: array 1-based, ex.: [2,14] -> "two and fourteen"; [2,14,12] -> "two, fourteen and twelve"
+      if(!SPEECH_OK || !voiceOn) return;
+      var w = nums.map(numToWord), text;
+      if(w.length===1) text = w[0];
+      else if(w.length===2) text = w[0]+' and '+w[1];
+      else text = w.slice(0,-1).join(', ')+' and '+w[w.length-1];
+      try{
+        speechSynthesis.cancel();                       // a fala nova não encavala na anterior
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        u.rate = 1.1;
+        speechSynthesis.speak(u);
+      }catch(e){}
+    }
+    function stopSpeech(){ if(SPEECH_OK){ try{ speechSynthesis.cancel(); }catch(e){} } }
+    function restoreLangAfterVoice(){
+      if(voiceLangRestore!==null){ lang=voiceLangRestore; voiceLangRestore=null; applyLanguage(); }
+    }
+
+    /* =====================================================================
+       PERSISTÊNCIA (prefixo mrbd_). Tudo em try/catch: sem storage, usa os padrões.
+    ===================================================================== */
+    function loadPrefs(){
+      try{
+        var raw = localStorage.getItem('mrbd_shadowbox_cfg');
+        if(raw){
+          var o = JSON.parse(raw);
+          if(typeof o.rounds==='number')   cfg.rounds=Math.max(1,Math.min(20,o.rounds));
+          if(typeof o.work==='number')     cfg.work=Math.max(15,Math.min(600,o.work));
+          if(typeof o.rest==='number')     cfg.rest=Math.max(0,Math.min(300,o.rest));
+          if(typeof o.interval==='number') cfg.interval=Math.max(2,Math.min(20,o.interval));
+        }
+      }catch(e){}
+      try{ if(localStorage.getItem('mrbd_shadowbox_voice')==='0') voiceOn=false; }catch(e){}
+    }
+    function saveCfg(){ try{ localStorage.setItem('mrbd_shadowbox_cfg', JSON.stringify(cfg)); }catch(e){} }
+    function saveVoice(){ try{ localStorage.setItem('mrbd_shadowbox_voice', voiceOn?'1':'0'); }catch(e){} }
+
+    /* =====================================================================
+       WEBMCP (document.modelContext): comandos por voz pela Meta AI.
+       Aditivo: o app inteiro segue operável pelo D-pad. Só é registrado se a
+       API existir; a eligibilidade é decidida pelos óculos quando o app abre.
+       Regras da doc: resultado sempre com next_action; erro tratável vem como
+       JSON (não como exceção); a tool precisa responder em menos de 10 s.
+    ===================================================================== */
+    function toolFail(message, next){ return JSON.stringify({error:true, message:message, next_action:next}); }
+    function statusObj(){
+      return {
+        running: runScreen.classList.contains('active'),
+        learning: learnScreen.classList.contains('active'),
+        mode: sel.mode==='seq' ? 'sequence' : (sel.mode==='learn' ? 'training' : 'random'),
+        level: sel.level,
+        voice_on: voiceOn,
+        settings: {rounds:cfg.rounds, work_seconds:cfg.work, rest_seconds:cfg.rest, interval_seconds:cfg.interval}
+      };
+    }
+    function parseModeWord(s){
+      s = String(s==null ? '' : s).toLowerCase();
+      if(s.indexOf('seq')>=0 || s.indexOf('order')>=0) return 'seq';
+      if(s.indexOf('rand')>=0) return 'random';
+      if(s.indexOf('train')>=0 || s.indexOf('learn')>=0 || s.indexOf('study')>=0) return 'learn';
+      return null;
+    }
+    function startFromVoice(args){
+      if(typeof args==='string'){ try{ args=JSON.parse(args); }catch(e){ args={}; } }
+      args = args || {};
+      var level = parseInt(args.level, 10);
+      var mode = parseModeWord(args.mode);
+      if(level!==1 && level!==2 && level!==3)
+        return toolFail('Level must be 1, 2 or 3.', 'Ask the wearer for combos 1.0, 2.0 or 3.0, then call again.');
+      if(!mode)
+        return toolFail('Mode must be sequence, random or training.', 'Ask the wearer for sequence, random or training, then call again.');
+
+      // Início direto: sem tela de config. Usa a config salva (ou os padrões) e o intervalo
+      // do nível, igual ao D-pad. A sessão por voz não tem gesto, então o áudio pode ficar suspenso.
+      if(voiceLangRestore===null) voiceLangRestore = lang;
+      lang = VOICE_LANG; applyLanguage();
+      sel.mode = mode; sel.level = level;
+      cfg.interval = level===1 ? 5 : (level===2 ? 7 : 9);
+      stopSpeech();
+      if(mode==='learn') startLearn(); else startSession();
+      return JSON.stringify({started:true, mode:statusObj().mode, level:level,
+        next_action:'Confirm in one short sentence that the workout started. Stop and talk.'});
+    }
+    function stopFromVoice(){
+      var wasActive = runScreen.classList.contains('active') || learnScreen.classList.contains('active');
+      if(runScreen.classList.contains('active')) stopSession();
+      else if(learnScreen.classList.contains('active')){ show(modeScreen); restoreLangAfterVoice(); }
+      return JSON.stringify({stopped:wasActive, screen:'menu',
+        next_action:'Confirm in one short sentence. Stop and talk.'});
+    }
+
+    // Um helper para todas as tools: registerTool pode lançar síncrono, e o retorno pode não
+    // ser promise (nem ter .catch). Nunca encadear .catch direto.
+    function safeRegister(ctx, tool){
+      try{
+        var r = ctx.registerTool(tool);
+        if(r && typeof r.then==='function'){
+          r.then(undefined, function(err){ console.error(tool.name+' registration failed', err); });
+        }
+      }catch(err){ console.error(tool.name+' registration failed', err); }
+    }
+    function registerTools(ctx){
+      if(!ctx || typeof ctx.registerTool!=='function') return;
+      safeRegister(ctx, {
+        name:'shadowbox_get_status',
+        description:'Read the current Shadowbox state: mode, level, whether a workout is running, voice on or off, and settings. Call this first before starting or stopping anything.',
+        inputSchema:{type:'object', properties:{}},
+        annotations:{readOnlyHint:true},
+        execute:function(){ return JSON.stringify(statusObj()); }
+      });
+      safeRegister(ctx, {
+        name:'shadowbox_start_combos',
+        description:'Start a Shadowbox workout right away, with no setup screens. "combos 1.0 in sequence" means level 1, mode sequence. "combos 2.0 random" means level 2, mode random. "combos 3.0 training" means level 3, mode training (study cards, no timer). Returns at once.',
+        inputSchema:{type:'object', properties:{
+          level:{type:'integer', description:'Combo level: 1 for combos 1.0, 2 for combos 2.0, 3 for combos 3.0.'},
+          mode:{type:'string', description:'Mode: "sequence" (in order), "random", or "training" (study cards).'}
+        }, required:['level','mode']},
+        execute:function(args){ return startFromVoice(args); }
+      });
+      safeRegister(ctx, {
+        name:'shadowbox_stop_session',
+        description:'Stop the current Shadowbox workout or study cards and return to the menu. Use when the wearer says stop or ends the training.',
+        inputSchema:{type:'object', properties:{}},
+        execute:function(){ return stopFromVoice(); }
+      });
+    }
+
+    /* =====================================================================
+       BOOT
+    ===================================================================== */
+    loadPrefs();
     applyLanguage();
     renderConfig();
+    try{ if(document.modelContext) registerTools(document.modelContext); }catch(e){}
+    // Cache offline. Sem suporte ou com falha de registro, o app segue normal.
+    if('serviceWorker' in navigator){
+      window.addEventListener('load', function(){
+        try{
+          navigator.serviceWorker.register('./sw.js').catch(function(err){
+            console.warn('Offline support is unavailable:', err);
+          });
+        }catch(e){}
+      });
+    }
     focusFirst();
   </script>
 </body>

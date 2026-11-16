@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- Monocromático: uma cor só, sobre transparência. O sistema aplica o material e a cor. -->
+  <g fill="#ffffff" transform="translate(24 24) scale(0.82) translate(-24 -24)">
+    <path d="M10 17c0-7 5-10 11-10h7c8 0 11 5 11 13v6c0 5-3 8-8 8H18c-5 0-8-3-8-8z"/>
+    <path d="M10 22c-4 .5-6 3-6 7s2 6 6 6z"/>
+    <rect x="16" y="34" width="24" height="9" rx="3"/>
+  </g>
+</svg>
